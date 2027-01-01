@@ -1,0 +1,12 @@
+# GramDrive - Google Sheets sync link
+#
+# Paste your Google Sheets backup link (the Apps Script web app /exec URL
+# from the README) on its own line below, then restart GramDrive.
+#
+# GramDrive reads this file on startup, so if the server restarts or you
+# move GramDrive to a new server, just carry this file over with the rest
+# of the folder - no need to set the link up again in signup or Settings.
+# Saving a link in signup or Settings writes it here too.
+#
+# Lines starting with # are ignored. Keep this file private: anyone with
+# the link can read/write that sheet's index backup.
