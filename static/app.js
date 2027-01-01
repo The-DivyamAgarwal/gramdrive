@@ -955,7 +955,7 @@ Every MCP write is audit-logged under Activity.</p>
 <h3 class="set-head">Activity</h3><p class="muted"><b>Audit log</b></p><div id="auditList" class="muted">Loading…</div>
 <h3 class="set-head">Shared links</h3><div id="sharesList" class="muted">Loading…</div>
 <div id="logoutWrap" style="border-top:1px solid var(--line);margin-top:28px;padding-top:18px">
-<button id="logoutBtn">Log out</button></div>
+<button id="logoutBtn">Log out</button><p class="muted" style="margin-top:14px">GramDrive © 2026–2027 Divyam Agarwal · AGPL-3.0 · <a href="https://github.com/The-DivyamAgarwal/gramdrive" target="_blank" rel="noopener">Source code</a></p></div>
 <div class="error" id="err"></div></div></div>`;
 (async()=>{try{const st=await api('/api/stats');
 document.getElementById('statsList').innerHTML=
