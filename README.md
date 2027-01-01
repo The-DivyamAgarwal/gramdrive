@@ -7,29 +7,32 @@ small index — folder tree, names, and Telegram file ids — in SQLite.
 
 No third-party packages: Python 3.9+ standard library only.
 
-## Run
+## Local Server
 
-```sh
-python3 app.py          # http://localhost:8080
-```
+To run the project locally, follow the steps below.
 
-You can use any web hosting tool or run the server locally.
-
-## Build from source
-
-There is no build step and nothing to install: GramDrive is Python 3.9+
-standard library only, with no third-party dependencies. Clone the
-repository and run it:
+1. Clone the repository.
 
 ```sh
 git clone https://github.com/The-DivyamAgarwal/gramdrive.git
 cd gramdrive
+```
+
+2. There is nothing to install and no `.env` file to create: GramDrive
+   is Python 3.9+ standard library only, with no third-party
+   dependencies. Your Telegram bot token is entered in the setup wizard
+   in your browser, not in a config file.
+
+3. Start the server.
+
+```sh
 python3 app.py          # http://localhost:8080
 ```
 
-The same works from the release zip: unzip it and run `python3 app.py`
-in the folder. To verify your copy, run the test suite (real server
-against local mocks, no network or Telegram account needed):
+You can use any web hosting tool or run the server locally. The same
+works from the release zip: unzip it and run `python3 app.py` in the
+folder. To verify your copy, run the test suite (real server against
+local mocks, no network or Telegram account needed):
 
 ```sh
 python3 -m unittest discover -s tests -v
