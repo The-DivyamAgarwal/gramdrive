@@ -1132,7 +1132,7 @@ class TestTelegramDrive(unittest.TestCase):
                                cookie=cookie5)
         settings = json.loads(body)
         self.assertTrue(settings["auto_update"])
-        self.assertEqual(settings["version"], "1.0.1")
+        self.assertEqual(settings["version"], "1.1.0")
         status, _, body = http("POST", self.base + "/api/update/check",
                                {}, cookie=cookie5)
         info = json.loads(body)
