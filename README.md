@@ -77,6 +77,15 @@ own machine.
 
 Setup verifies the token with Telegram before finishing.
 
+> **Keep your bot token and user id secret.** Anyone with your bot
+> token can control your bot and reach your files. Never share them,
+> commit them to GitHub, or paste them into websites you do not run.
+
+The user is solely responsible for all content stored, shared, or
+transmitted through their own GramDrive instance, including ensuring
+they hold the necessary rights to that content and that their use
+complies with applicable law and Telegram's Terms of Service.
+
 ## Features
 
 - Folders: create, navigate with breadcrumbs, rename, move, delete
