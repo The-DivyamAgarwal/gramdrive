@@ -13,6 +13,8 @@ No third-party packages: Python 3.9+ standard library only.
 python3 app.py          # http://localhost:8080
 ```
 
+You can use any web hosting tool or run the server locally.
+
 ## Build from source
 
 There is no build step and nothing to install: GramDrive is Python 3.9+
@@ -170,7 +172,7 @@ are used only to describe compatibility.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+© 2026–2027 Divyam Agarwal. Licensed under AGPL-3.0 — see [LICENSE](LICENSE). If you run a modified version over a network, AGPL-3.0 requires offering its source to users of that service. Versions up to 1.0.1 were released under MIT and stay MIT.
 
 ## Index backup
 

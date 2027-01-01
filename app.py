@@ -40,7 +40,7 @@ DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(
     os.path.abspath(__file__)), "data"))
 API_BASE = os.environ.get("TELEGRAM_API_BASE", "https://api.telegram.org")
 SESSION_TTL = 7 * 24 * 3600
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 UPDATE_REPO = os.environ.get("UPDATE_REPO", "The-DivyamAgarwal/gramdrive")
 UPDATE_API_BASE = os.environ.get("UPDATE_API_BASE",
                                  "https://api.github.com")
