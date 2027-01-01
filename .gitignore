@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/
+# Contains your private Sheets sync link once filled in.
+# (The shipped template is force-added; your filled copy stays local.)
+sheets-sync.txt
+.ruff_cache/

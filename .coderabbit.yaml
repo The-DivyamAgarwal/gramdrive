@@ -1,0 +1,18 @@
+# CodeRabbit review config. Install the CodeRabbit GitHub app on the
+# repo (coderabbit.ai) and it reviews every pull request with this.
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!data/**"
+    - "!sheets-sync.txt"
+chat:
+  auto_reply: true
