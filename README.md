@@ -7,32 +7,29 @@ small index — folder tree, names, and Telegram file ids — in SQLite.
 
 No third-party packages: Python 3.9+ standard library only.
 
-## Local Server
-
-To run the project locally, follow the steps below.
-
-1. Clone the repository.
-
-```sh
-git clone https://github.com/The-DivyamAgarwal/gramdrive.git
-cd gramdrive
-```
-
-2. There is nothing to install and no `.env` file to create: GramDrive
-   is Python 3.9+ standard library only, with no third-party
-   dependencies. Your Telegram bot token is entered in the setup wizard
-   in your browser, not in a config file.
-
-3. Start the server.
+## Run
 
 ```sh
 python3 app.py          # http://localhost:8080
 ```
 
-You can use any web hosting tool or run the server locally. The same
-works from the release zip: unzip it and run `python3 app.py` in the
-folder. To verify your copy, run the test suite (real server against
-local mocks, no network or Telegram account needed):
+You can use any web hosting tool or run the server locally.
+
+## Build from source
+
+There is no build step and nothing to install: GramDrive is Python 3.9+
+standard library only, with no third-party dependencies. Clone the
+repository and run it:
+
+```sh
+git clone https://github.com/The-DivyamAgarwal/gramdrive.git
+cd gramdrive
+python3 app.py          # http://localhost:8080
+```
+
+The same works from the release zip: unzip it and run `python3 app.py`
+in the folder. To verify your copy, run the test suite (real server
+against local mocks, no network or Telegram account needed):
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -53,6 +50,8 @@ static/share.css/.js    share page styles/logic
 tests/test_app.py       end-to-end tests (mock Telegram)
 sheets-sync.txt         paste your Google Sheets sync link here
                         (see below); read on every startup
+LICENSE                 AGPL-3.0 licence text
+NOTICE                  copyright notice
 ```
 
 Environment variables: `PORT` (default `8080`), `DATA_DIR` (default
@@ -76,15 +75,6 @@ own machine.
    there instead of your own chat.
 
 Setup verifies the token with Telegram before finishing.
-
-> **Keep your bot token and user id secret.** Anyone with your bot
-> token can control your bot and reach your files. Never share them,
-> commit them to GitHub, or paste them into websites you do not run.
-
-The user is solely responsible for all content stored, shared, or
-transmitted through their own GramDrive instance, including ensuring
-they hold the necessary rights to that content and that their use
-complies with applicable law and Telegram's Terms of Service.
 
 ## Features
 
@@ -184,7 +174,7 @@ are used only to describe compatibility.
 
 ## Licence
 
-© 2026–2027 Divyam Agarwal. Licensed under AGPL-3.0 — see [LICENSE](LICENSE). If you run a modified version over a network, AGPL-3.0 requires offering its source to users of that service. Versions up to 1.0.1 were released under MIT and stay MIT.
+© 2026–2027 Divyam Agarwal. Licensed under AGPL-3.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). If you run a modified version over a network, AGPL-3.0 requires offering its source to users of that service. Versions up to 1.0.1 were released under MIT and stay MIT.
 
 ## Index backup
 
