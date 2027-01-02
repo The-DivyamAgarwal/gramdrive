@@ -1349,10 +1349,14 @@ def office_text(name, data):
     out = []
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            names = sorted(n for n in z.namelist()
-                           if n.startswith("word/document")
-                           or (n.startswith("ppt/slides/slide")
-                               and n.endswith(".xml")))
+            def slide_key(n):
+                # Natural sort: slide2 before slide10.
+                return [int(t) if t.isdigit() else t
+                        for t in re.split(r"(\d+)", n)]
+            names = sorted((n for n in z.namelist()
+                            if n.startswith("word/document")
+                            or (n.startswith("ppt/slides/slide")
+                                and n.endswith(".xml"))), key=slide_key)
             for n in names:
                 raw_xml = z.read(n)
                 if len(raw_xml) > 20000000 or \
@@ -1729,15 +1733,10 @@ class Handler(BaseHTTPRequestHandler):
         node = resolve_path(conn, path)
         if node is False:
             return self.send_json({"error": "Not found"}, 404)
-        base = "/dav" + "".join("/" + quote(p)
-                                 for p in path.split("/") if p)
-        is_dir = node is None or node["kind"] == "folder"
-        entries = [(base + ("/" if is_dir else ""),
-                    node["name"] if node else "GramDrive",
-                    is_dir, 0 if is_dir else (node["size"] or 0),
-                    node["modified"] if node else int(time.time()))]
-        depth0 = (self.headers.get("Depth") or "").strip() == "0"
-        if is_dir and not depth0:
+        base = "/dav" + ("/" + path.strip("/") if path.strip("/") else "")
+        entries = [(base + "/", node["name"] if node else "GramDrive",
+                    True, 0, node["modified"] if node else int(time.time()))]
+        if node is None or node["kind"] == "folder":
             parent = node["id"] if node else "root"
             for child in conn.execute(
                     "SELECT * FROM nodes WHERE parent_id=? "
