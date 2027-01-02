@@ -2807,16 +2807,19 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/search":
                 if not self.require_auth(conn):
                     return
-                q = "%" + qs.get("q", [""])[0] + "%"
+                raw_q = qs.get("q", [""])[0]
+                q = "%" + raw_q.replace("\\", "\\\\").replace(
+                    "%", "\\%").replace("_", "\\_") + "%"
                 if qs.get("ocr", [""])[0] == "1":
                     rows = conn.execute(
                         "SELECT * FROM nodes WHERE COALESCE(trashed_at,0)=0 "
-                        "AND (name LIKE ? OR ocr_text LIKE ?) "
+                        "AND (name LIKE ? ESCAPE '\\' "
+                        "OR ocr_text LIKE ? ESCAPE '\\') "
                         "ORDER BY kind DESC, name COLLATE NOCASE",
                         (q, q)).fetchall()
                 else:
                     rows = conn.execute(
-                        "SELECT * FROM nodes WHERE name LIKE ? "
+                        "SELECT * FROM nodes WHERE name LIKE ? ESCAPE '\\' "
                         "AND COALESCE(trashed_at,0)=0 "
                         "ORDER BY kind DESC, name COLLATE NOCASE",
                         (q,)).fetchall()
