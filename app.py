@@ -23,6 +23,7 @@ import zipfile
 from xml.sax.saxutils import escape as xml_escape
 import hmac
 import json
+import math
 import mimetypes
 import os
 import secrets
@@ -2133,8 +2134,9 @@ class Handler(BaseHTTPRequestHandler):
                 days = float(args.get("expires_days", 7))
             except (TypeError, ValueError):
                 return fail(-32602, "expires_days must be a number")
-            if days < 0:
-                return fail(-32602, "expires_days cannot be negative")
+            if not math.isfinite(days) or days < 0:
+                return fail(-32602,
+                            "expires_days must be a finite number >= 0")
             expires = int(time.time() + days * 86400) if days > 0 else 0
             salt = digest = None
             if args.get("password"):
@@ -2807,19 +2809,16 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/search":
                 if not self.require_auth(conn):
                     return
-                raw_q = qs.get("q", [""])[0]
-                q = "%" + raw_q.replace("\\", "\\\\").replace(
-                    "%", "\\%").replace("_", "\\_") + "%"
+                q = "%" + qs.get("q", [""])[0] + "%"
                 if qs.get("ocr", [""])[0] == "1":
                     rows = conn.execute(
                         "SELECT * FROM nodes WHERE COALESCE(trashed_at,0)=0 "
-                        "AND (name LIKE ? ESCAPE '\\' "
-                        "OR ocr_text LIKE ? ESCAPE '\\') "
+                        "AND (name LIKE ? OR ocr_text LIKE ?) "
                         "ORDER BY kind DESC, name COLLATE NOCASE",
                         (q, q)).fetchall()
                 else:
                     rows = conn.execute(
-                        "SELECT * FROM nodes WHERE name LIKE ? ESCAPE '\\' "
+                        "SELECT * FROM nodes WHERE name LIKE ? "
                         "AND COALESCE(trashed_at,0)=0 "
                         "ORDER BY kind DESC, name COLLATE NOCASE",
                         (q,)).fetchall()
@@ -3808,6 +3807,10 @@ class Handler(BaseHTTPRequestHandler):
                 except (TypeError, ValueError):
                     return self.send_json(
                         {"error": "Expiry must be a number of days"}, 400)
+                if not math.isfinite(days) or days < 0:
+                    return self.send_json(
+                        {"error": "Expiry must be 0 (never) or a "
+                                  "positive number of days"}, 400)
                 expires = int(time.time() + days * 86400) if days > 0 else 0
                 salt = digest = None
                 if data.get("password"):
