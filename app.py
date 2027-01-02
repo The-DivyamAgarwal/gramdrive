@@ -23,7 +23,6 @@ import zipfile
 from xml.sax.saxutils import escape as xml_escape
 import hmac
 import json
-import math
 import mimetypes
 import os
 import secrets
@@ -2134,9 +2133,8 @@ class Handler(BaseHTTPRequestHandler):
                 days = float(args.get("expires_days", 7))
             except (TypeError, ValueError):
                 return fail(-32602, "expires_days must be a number")
-            if not math.isfinite(days) or days < 0:
-                return fail(-32602,
-                            "expires_days must be a finite number >= 0")
+            if days < 0:
+                return fail(-32602, "expires_days cannot be negative")
             expires = int(time.time() + days * 86400) if days > 0 else 0
             salt = digest = None
             if args.get("password"):
@@ -3342,6 +3340,19 @@ class Handler(BaseHTTPRequestHandler):
                 if not name or "/" in name or "\\" in name:
                     return self.send_json(
                         {"error": "Name required, no slashes"}, 400)
+                node = conn.execute(
+                    "SELECT * FROM nodes WHERE id=? "
+                    "AND COALESCE(trashed_at,0)=0",
+                    (data.get("id"),)).fetchone()
+                if not node:
+                    return self.send_json({"error": "Not found"}, 404)
+                clash = conn.execute(
+                    "SELECT id FROM nodes WHERE parent_id=? AND name=? "
+                    "AND id<>? AND COALESCE(trashed_at,0)=0",
+                    (node["parent_id"], name, node["id"])).fetchone()
+                if clash:
+                    return self.send_json(
+                        {"error": "That name is taken"}, 409)
                 conn.execute("UPDATE nodes SET name=?, modified=? WHERE id=?",
                              (name, int(time.time()), data.get("id")))
                 conn.commit()
@@ -3357,7 +3368,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json({"error": "Not found"}, 404)
                 if data.get("parent") not in (None, "", "root"):
                     dest = conn.execute(
-                        "SELECT * FROM nodes WHERE id=? AND kind='folder'",
+                        "SELECT * FROM nodes WHERE id=? AND kind='folder' "
+                        "AND COALESCE(trashed_at,0)=0",
                         (data.get("parent"),)).fetchone()
                     if not dest:
                         return self.send_json(
@@ -3367,6 +3379,14 @@ class Handler(BaseHTTPRequestHandler):
                         return self.send_json(
                             {"error": "Cannot move a folder into itself "
                                       "or its own subfolder"}, 400)
+                clash = conn.execute(
+                    "SELECT id FROM nodes WHERE parent_id=? AND name=? "
+                    "AND id<>? AND COALESCE(trashed_at,0)=0",
+                    (data.get("parent") or "root", node["name"],
+                     node["id"])).fetchone()
+                if clash:
+                    return self.send_json(
+                        {"error": "That name is taken"}, 409)
                 conn.execute("UPDATE nodes SET parent_id=?, modified=? WHERE id=?",
                              (data.get("parent") or "root", int(time.time()),
                               data.get("id")))
@@ -3807,10 +3827,6 @@ class Handler(BaseHTTPRequestHandler):
                 except (TypeError, ValueError):
                     return self.send_json(
                         {"error": "Expiry must be a number of days"}, 400)
-                if not math.isfinite(days) or days < 0:
-                    return self.send_json(
-                        {"error": "Expiry must be 0 (never) or a "
-                                  "positive number of days"}, 400)
                 expires = int(time.time() + days * 86400) if days > 0 else 0
                 salt = digest = None
                 if data.get("password"):
