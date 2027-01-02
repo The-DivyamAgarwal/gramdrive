@@ -1729,10 +1729,15 @@ class Handler(BaseHTTPRequestHandler):
         node = resolve_path(conn, path)
         if node is False:
             return self.send_json({"error": "Not found"}, 404)
-        base = "/dav" + ("/" + path.strip("/") if path.strip("/") else "")
-        entries = [(base + "/", node["name"] if node else "GramDrive",
-                    True, 0, node["modified"] if node else int(time.time()))]
-        if node is None or node["kind"] == "folder":
+        base = "/dav" + "".join("/" + quote(p)
+                                 for p in path.split("/") if p)
+        is_dir = node is None or node["kind"] == "folder"
+        entries = [(base + ("/" if is_dir else ""),
+                    node["name"] if node else "GramDrive",
+                    is_dir, 0 if is_dir else (node["size"] or 0),
+                    node["modified"] if node else int(time.time()))]
+        depth0 = (self.headers.get("Depth") or "").strip() == "0"
+        if is_dir and not depth0:
             parent = node["id"] if node else "root"
             for child in conn.execute(
                     "SELECT * FROM nodes WHERE parent_id=? "
@@ -3281,24 +3286,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/folder":
                 data = self.read_json()
                 name = str(data.get("name") or "").strip()
-                if not name or "/" in name or "\\" in name or \
-                        name in (".", ".."):
-                    return self.send_json(
-                        {"error": "Folder name required, no slashes"}, 400)
+                if not name:
+                    return self.send_json({"error": "Folder name required"}, 400)
                 parent = data.get("parent") or "root"
-                if parent != "root":
-                    prow = conn.execute(
-                        "SELECT id FROM nodes WHERE id=? AND kind='folder' "
-                        "AND COALESCE(trashed_at,0)=0",
-                        (parent,)).fetchone()
-                    if not prow:
-                        return self.send_json(
-                            {"error": "Parent folder not found"}, 404)
                 if data.get("ensure"):
                     existing = conn.execute(
                         "SELECT id FROM nodes WHERE parent_id=? AND name=? "
-                        "AND kind='folder' AND COALESCE(trashed_at,0)=0",
-                        (parent, name)).fetchone()
+                        "AND kind='folder'", (parent, name)).fetchone()
                     if existing:
                         return self.send_json({"ok": True, "id": existing["id"],
                                                "existed": True})
