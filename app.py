@@ -3281,13 +3281,24 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/folder":
                 data = self.read_json()
                 name = str(data.get("name") or "").strip()
-                if not name:
-                    return self.send_json({"error": "Folder name required"}, 400)
+                if not name or "/" in name or "\\" in name or \
+                        name in (".", ".."):
+                    return self.send_json(
+                        {"error": "Folder name required, no slashes"}, 400)
                 parent = data.get("parent") or "root"
+                if parent != "root":
+                    prow = conn.execute(
+                        "SELECT id FROM nodes WHERE id=? AND kind='folder' "
+                        "AND COALESCE(trashed_at,0)=0",
+                        (parent,)).fetchone()
+                    if not prow:
+                        return self.send_json(
+                            {"error": "Parent folder not found"}, 404)
                 if data.get("ensure"):
                     existing = conn.execute(
                         "SELECT id FROM nodes WHERE parent_id=? AND name=? "
-                        "AND kind='folder'", (parent, name)).fetchone()
+                        "AND kind='folder' AND COALESCE(trashed_at,0)=0",
+                        (parent, name)).fetchone()
                     if existing:
                         return self.send_json({"ok": True, "id": existing["id"],
                                                "existed": True})
@@ -3340,19 +3351,6 @@ class Handler(BaseHTTPRequestHandler):
                 if not name or "/" in name or "\\" in name:
                     return self.send_json(
                         {"error": "Name required, no slashes"}, 400)
-                node = conn.execute(
-                    "SELECT * FROM nodes WHERE id=? "
-                    "AND COALESCE(trashed_at,0)=0",
-                    (data.get("id"),)).fetchone()
-                if not node:
-                    return self.send_json({"error": "Not found"}, 404)
-                clash = conn.execute(
-                    "SELECT id FROM nodes WHERE parent_id=? AND name=? "
-                    "AND id<>? AND COALESCE(trashed_at,0)=0",
-                    (node["parent_id"], name, node["id"])).fetchone()
-                if clash:
-                    return self.send_json(
-                        {"error": "That name is taken"}, 409)
                 conn.execute("UPDATE nodes SET name=?, modified=? WHERE id=?",
                              (name, int(time.time()), data.get("id")))
                 conn.commit()
@@ -3368,8 +3366,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json({"error": "Not found"}, 404)
                 if data.get("parent") not in (None, "", "root"):
                     dest = conn.execute(
-                        "SELECT * FROM nodes WHERE id=? AND kind='folder' "
-                        "AND COALESCE(trashed_at,0)=0",
+                        "SELECT * FROM nodes WHERE id=? AND kind='folder'",
                         (data.get("parent"),)).fetchone()
                     if not dest:
                         return self.send_json(
@@ -3379,14 +3376,6 @@ class Handler(BaseHTTPRequestHandler):
                         return self.send_json(
                             {"error": "Cannot move a folder into itself "
                                       "or its own subfolder"}, 400)
-                clash = conn.execute(
-                    "SELECT id FROM nodes WHERE parent_id=? AND name=? "
-                    "AND id<>? AND COALESCE(trashed_at,0)=0",
-                    (data.get("parent") or "root", node["name"],
-                     node["id"])).fetchone()
-                if clash:
-                    return self.send_json(
-                        {"error": "That name is taken"}, 409)
                 conn.execute("UPDATE nodes SET parent_id=?, modified=? WHERE id=?",
                              (data.get("parent") or "root", int(time.time()),
                               data.get("id")))
